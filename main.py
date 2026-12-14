@@ -137,10 +137,11 @@ def draw_scene():
         rrect(d, [jx + 12, jy - 26, jx + jw - 12, jy + 6], 10, fill=lid)
         d.ellipse([jx + jw // 2 - 14, jy + 34, jx + jw // 2 + 14, jy + 62],
                   fill=(255, 255, 255, 160))
-    # little plant on the shelf
-    d.polygon([(1900, 240), (1930, 150), (1960, 240)], fill=(96, 160, 90))
-    d.polygon([(1870, 250), (1905, 140), (1935, 250)], fill=(120, 182, 108))
-    rrect(d, [1860, 250, 1970, 330], 14, fill=(196, 110, 70))
+    # ---- small potted herb on the counter, far left ----------------------
+    d.polygon([(300, 1450), (330, 1360), (360, 1450)], fill=(96, 160, 90))
+    d.polygon([(270, 1460), (305, 1350), (335, 1460)], fill=(120, 182, 108))
+    rrect(d, [260, 1460, 370, 1560], 14, fill=(196, 110, 70))
+    flour_blob(d, 315, 1450, 45, 20, alpha=200)
 
     # ---- wall picture: tiny framed loaf sketch -----------------------
     rrect(d, [1560, 470, 1900, 700], 18, fill=(255, 250, 238),
@@ -184,6 +185,14 @@ def draw_scene():
                    fill=FLOUR + (235,))
     flour = flour.filter(ImageFilter.GaussianBlur(10))
     img.alpha_composite(flour)
+    d = ImageDraw.Draw(img)
+
+    # ---- warm halo behind the hero (robot + loaf) ------------------------
+    halo = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    hd = ImageDraw.Draw(halo)
+    hd.ellipse([330, 180, 1720, 1570], fill=(255, 206, 130, 85))
+    halo = halo.filter(ImageFilter.GaussianBlur(90))
+    img.alpha_composite(halo)
     d = ImageDraw.Draw(img)
 
     # ---- soft shadow under the robot ----------------------------------
@@ -242,13 +251,13 @@ def draw_scene():
     d.ellipse([748, 946, 774, 994], fill=EYE_AMBER)
     d.ellipse([1276, 946, 1302, 994], fill=EYE_AMBER)
 
-    # ---- antenna with a flour puff ---------------------------------------
-    thick_line(d, (1025, 760), (1025, 640), 18, ROBOT_MINT_DARK)
-    d.ellipse([985, 585, 1065, 665], fill=EYE_AMBER)
-    d.ellipse([1005, 600, 1045, 640], fill=(255, 226, 150))
-    flour_blob(d, 1040, 600, 55, 30, alpha=220)
+    # (no antenna: it kept hiding behind the loaf and flour puffs,
+    # leaving a stray stem stub — the ear bolts carry the robot read)
 
     # ---- face: one big glowing squinting eye, one happy closed eye ------
+    # proud raised eyebrows (the "I did it!" look)
+    d.arc([850, 800, 1010, 920], start=200, end=340, fill=DARK, width=14)
+    d.arc([1055, 805, 1205, 915], start=200, end=340, fill=DARK, width=14)
     # left eye: glowing amber, proud squint (happy arc)
     d.ellipse([856, 880, 1000, 1024], fill=EYE_AMBER)
     d.ellipse([856, 880, 1000, 1024], outline=EYE_AMBER_DARK, width=8)
@@ -261,9 +270,10 @@ def draw_scene():
     # blush cheeks
     d.ellipse([820, 1030, 920, 1075], fill=BLUSH)
     d.ellipse([1140, 1030, 1240, 1075], fill=BLUSH)
-    # open proud smile
-    d.pieslice([950, 1040, 1110, 1150], start=0, end=180, fill=(120, 50, 40))
-    d.pieslice([975, 1040, 1085, 1100], start=0, end=180, fill=(244, 130, 120))
+    # open proud smile — wider, with a happy tongue
+    d.pieslice([930, 1030, 1130, 1160], start=0, end=180, fill=(120, 50, 40))
+    d.pieslice([965, 1030, 1095, 1110], start=0, end=180, fill=(244, 130, 120))
+    d.ellipse([1000, 1085, 1050, 1145], fill=(232, 110, 120))
     # flour dust on the face
     flour_blob(d, 800, 800, 45, 22, alpha=210)
     flour_blob(d, 1230, 820, 50, 24, alpha=210)
@@ -292,25 +302,41 @@ def draw_scene():
     # loaf: big, lopsided — one side sags low, the other rides high
     # main dome
     ld.ellipse([bcx - 330, bcy - 330, bcx + 330, bcy - 40], fill=CRUST)
-    # sagging left lump (the joke: it leans like it might slide off)
-    ld.ellipse([bcx - 420, bcy - 220, bcx - 120, bcy - 30], fill=CRUST)
-    ld.ellipse([bcx - 400, bcy - 250, bcx - 180, bcy - 90], fill=CRUST_LIGHT)
+    # deep golden shading along the bottom edge of the dome
+    ld.ellipse([bcx - 300, bcy - 120, bcx + 300, bcy - 10], fill=CRUST_DARK)
+    ld.ellipse([bcx - 330, bcy - 330, bcx + 330, bcy - 60], fill=CRUST)
+    # sagging left lump (the joke: it droops past the board edge,
+    # about to slide off)
+    ld.ellipse([bcx - 480, bcy - 210, bcx - 90, bcy + 30], fill=CRUST)
+    ld.ellipse([bcx - 470, bcy - 240, bcx - 170, bcy - 60], fill=CRUST_LIGHT)
+    # a drip of dough escaping under the sag
+    ld.ellipse([bcx - 430, bcy - 10, bcx - 330, bcy + 90], fill=CRUST)
+    ld.ellipse([bcx - 415, bcy + 30, bcx - 360, bcy + 95], fill=CRUST_LIGHT)
     # top highlight
     ld.ellipse([bcx - 260, bcy - 330, bcx + 180, bcy - 190], fill=CRUST_LIGHT)
-    # score marks
-    for (sx0, sy0, sx1, sy1) in ((-180, -300, -60, -210), (-40, -315, 80, -225),
-                                 (110, -295, 220, -215)):
+    # score marks: longer, slanted, following the lean
+    for (sx0, sy0, sx1, sy1) in ((-190, -305, -50, -200), (-30, -320, 95, -215),
+                                 (120, -295, 230, -205)):
         ld.line([(bcx + sx0, bcy + sy0), (bcx + sx1, bcy + sy1)],
-                fill=CRUST_DARK, width=16)
+                fill=CRUST_DARK, width=18)
     # flour dusting on the loaf
     flour_blob(ld, bcx - 60, bcy - 300, 120, 40, alpha=225)
     flour_blob(ld, bcx + 180, bcy - 240, 80, 30, alpha=210)
     # a crack where the sag meets the dome
     ld.arc([bcx - 190, bcy - 260, bcx - 40, bcy - 120], start=300, end=60,
            fill=CRUST_DARK, width=10)
-    layer = layer.rotate(-11, center=(bcx, bcy), resample=Image.BICUBIC)
+    ld.arc([bcx - 470, bcy - 180, bcx - 300, bcy - 20], start=250, end=80,
+           fill=CRUST_DARK, width=9)
+    layer = layer.rotate(-14, center=(bcx, bcy), resample=Image.BICUBIC)
     img.alpha_composite(layer)
     d = ImageDraw.Draw(img)
+    # crumbs escaping from the sliding loaf
+    for (cx, cy, cr) in ((560, 780, 16), (500, 860, 12), (620, 900, 10),
+                         (1560, 800, 12), (1620, 880, 9)):
+        d.ellipse([cx - cr, cy - cr * 0.7, cx + cr, cy + cr * 0.7],
+                  fill=CRUST_DARK)
+        d.ellipse([cx - cr, cy - cr * 0.7, cx + cr * 0.4, cy - cr * 0.1],
+                  fill=CRUST_LIGHT)
 
     # ---- flour clouds around the loaf ------------------------------------
     puffs = Image.new("RGBA", (W, H), (0, 0, 0, 0))
@@ -318,10 +344,15 @@ def draw_scene():
     for (px, py, pr) in ((620, 420, 90), (760, 350, 110), (1420, 380, 100),
                          (1560, 470, 80), (560, 560, 70), (1500, 300, 70)):
         pd.ellipse([px - pr, py - pr * 0.7, px + pr, py + pr * 0.7],
-                   fill=FLOUR + (200,))
-    puffs = puffs.filter(ImageFilter.GaussianBlur(26))
+                   fill=FLOUR + (228,))
+    puffs = puffs.filter(ImageFilter.GaussianBlur(16))
     img.alpha_composite(puffs)
     d = ImageDraw.Draw(img)
+    # bright flour cores so the puffs read as flour, not smoke
+    for (px, py, pr) in ((700, 380, 46), (820, 330, 40), (1440, 360, 42),
+                         (560, 540, 30)):
+        d.ellipse([px - pr, py - pr * 0.6, px + pr, py + pr * 0.6],
+                  fill=FLOUR + (245,))
     # a few crisp flour dots drifting
     for (dx, dy, dr) in ((700, 300, 14), (900, 260, 10), (1300, 300, 12),
                          (1620, 340, 9), (520, 700, 11), (1580, 620, 10)):
